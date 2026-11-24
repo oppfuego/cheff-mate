@@ -137,10 +137,9 @@ export const paymentMonitorService = {
                 title: "Payment Gateway Monitor Health Check",
             });
 
-            // Mark check payment in DB as health_check
-            await WhitegalloPayment.updateOne(
-                { orderNumber: session.orderNumber },
-                { $set: { status: "health_check" } }
+            // Remove the test payment so health checks don't accumulate in the DB
+            await WhitegalloPayment.deleteOne({ orderNumber: session.orderNumber }).catch(
+                (e: unknown) => console.warn("[PaymentMonitor] Failed to remove test payment:", e)
             );
 
             // Verify redirect URL is reachable
