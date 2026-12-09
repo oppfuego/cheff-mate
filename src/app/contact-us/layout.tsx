@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { generateMetadataForPage } from "@/utils/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,5 +11,6 @@ export default function Layout({
 }: {
     children: React.ReactNode;
 }) {
-    return <>{children}</>;
+    // The page reads the query string; Suspense lets the shell stay static
+    return <Suspense fallback={null}>{children}</Suspense>;
 }

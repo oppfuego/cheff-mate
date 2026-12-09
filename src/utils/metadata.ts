@@ -1,29 +1,15 @@
 import type { Metadata } from "next";
-import { headers, cookies } from "next/headers";
 import { LangCode } from "@/context/i18nContext";
 import { getMetadataTranslation } from "@/resources/metadataTranslations";
 import { metadataFromSchema } from "./fromSchema";
 import type { MetaSchema } from "@/components/constructor/page-render/types";
 
 /**
- * Get language from cookies or headers
+ * Language used for page metadata
  */
 async function getLangFromRequest(): Promise<LangCode> {
-    const cookieStore = await cookies();
-    const langCookie = cookieStore.get("lang")?.value as LangCode | undefined;
-    
-    if (langCookie === "no" || langCookie === "en") {
-        return langCookie;
-    }
-
-    // Check Accept-Language header
-    const headersList = await headers();
-    const acceptLanguage = headersList.get("accept-language")?.toLowerCase() || "";
-    
-    if (acceptLanguage.startsWith("no") || acceptLanguage.startsWith("nb") || acceptLanguage.startsWith("nn")) {
-        return "no";
-    }
-
+    // Metadata is generated at build time so pages can be served statically.
+    // Reading cookies/headers here would force every page to render per request.
     return "en";
 }
 

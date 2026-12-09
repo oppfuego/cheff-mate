@@ -1,5 +1,5 @@
 import React from "react";
-import {useUser} from "@/context/UserContext";
+import {useAuthState, useUser} from "@/context/UserContext";
 import ButtonUI from "@/components/ui/button/ButtonUI";
 import Link from "next/link";
 import styles from "./AuthButtons.module.scss";
@@ -12,6 +12,10 @@ const AuthButtons: React.FC = () => {
     const user = useUser();
     const { lang } = useI18n();
     const t = getTranslations(lang);
+    const { loading } = useAuthState();
+
+    // Avoid flashing "Sign in" to a logged-in user while the session is checked
+    if (loading) return null;
 
     if (user) {
         return (

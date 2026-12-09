@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { CVOrderType } from "@/backend/types/cv.types";
 import { UniversalOrderUI } from "@/types/universal-order";
+import { useUser } from "@/context/UserContext";
 
 interface AllOrdersContextType {
     aiOrders: UniversalOrderUI[];
@@ -24,8 +25,16 @@ export const AllOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const [aiOrders, setAiOrders] = useState<UniversalOrderUI[]>([]);
     const [cvOrders, setCvOrders] = useState<CVOrderType[]>([]);
     const [loading, setLoading] = useState(false);
+    const user = useUser();
+    const userId = user?._id;
 
     const fetchOrders = async () => {
+        // Orders exist only for a logged-in user — don't hit the API for anonymous visitors
+        if (!userId) {
+            setAiOrders([]);
+            setCvOrders([]);
+            return;
+        }
         setLoading(true);
         try {
             // 🔹 Отримуємо CV ордери
@@ -60,7 +69,8 @@ export const AllOrdersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     useEffect(() => {
         fetchOrders();
-    }, []);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [userId]);
 
     return (
         <AllOrdersContext.Provider value={{ aiOrders, cvOrders, refreshOrders: fetchOrders, loading }}>

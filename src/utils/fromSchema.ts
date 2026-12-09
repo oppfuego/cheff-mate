@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import type { MetaSchema } from "@/components/constructor/page-render/types";
 import {COMPANY_NAME} from "@/resources/constants";
 
@@ -7,11 +6,10 @@ export async function absoluteUrl(path: string): Promise<string> {
     const envBase = process.env.NEXT_PUBLIC_FRONTEND_URL;
     if (envBase) return path.startsWith("http") ? path : `${envBase}${path}`;
 
-    const h = await headers();
-    const host  = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-    const proto = h.get("x-forwarded-proto") ?? "http";
-    const base  = `${proto}://${host}`;
-    return path.startsWith("http") ? path : `${base}${path}`;
+    // No request headers here: reading them would make every page render on
+    // the server per request. A relative path is resolved by Next against
+    // metadataBase (on Vercel it defaults to the production domain).
+    return path;
 }
 
 export async function metadataFromSchema(meta: MetaSchema, lang?: "en" | "no"): Promise<Metadata> {

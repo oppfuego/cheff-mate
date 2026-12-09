@@ -1,5 +1,5 @@
 import "./globals.css";
-import {authWrapper} from "@/utils/authWrapper";
+import {UserProvider} from "@/context/UserContext";
 import {AlertProvider} from "@/context/AlertContext";
 import PageWrapper from "@/components/layout/page-wrapper/PageWrapper";
 import Header from "@/components/layout/header/Header";
@@ -20,6 +20,7 @@ function Layout({children}: { children: React.ReactNode }) {
             <style>{`:root { --font-family: ${currentFont.css}; }`}</style>
         </head>
         <body>
+        <UserProvider>
         <I18nProvider>
             <AlertProvider>
                 <AllOrdersProvider>
@@ -35,9 +36,10 @@ function Layout({children}: { children: React.ReactNode }) {
                 </AllOrdersProvider>
             </AlertProvider>
         </I18nProvider>
+        </UserProvider>
         </body>
         </html>
     );
 }
 
-export default authWrapper(Layout);
+export default Layout;

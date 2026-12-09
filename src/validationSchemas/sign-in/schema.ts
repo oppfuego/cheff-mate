@@ -1,5 +1,6 @@
 import { UserResponse } from "@/types/user.types";
 import { AlertColor } from "@mui/material/Alert";
+import { notifyAuthChanged } from "@/utils/authClient";
 import {SignInValues} from "@/components/widgets/sign-in/SignIn";
 
 export const signInInitialValues: SignInValues = {
@@ -32,6 +33,7 @@ export async function signInOnSubmit(
 
         if (res.ok && data?.user) {
             showAlert("Login successful!", "", "success");
+            notifyAuthChanged();
             router.replace("/");
             router.refresh();
         } else {

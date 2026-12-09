@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import type { AuthError, LogoutResponse } from "@/backend/types/auth.types";
+import { notifyAuthChanged } from "@/utils/authClient";
 
 export function useAuthActions() {
     const router = useRouter();
@@ -16,6 +17,7 @@ export function useAuthActions() {
             const data = (await res.json()) as LogoutResponse | AuthError;
 
             if (res.ok && "message" in data) {
+                notifyAuthChanged();
                 router.replace("/");
                 router.refresh();
                 return true;
@@ -36,6 +38,7 @@ export function useAuthActions() {
             const data = (await res.json()) as LogoutResponse | AuthError;
 
             if (res.ok && "message" in data) {
+                notifyAuthChanged();
                 router.replace("/");
                 router.refresh();
                 return true;

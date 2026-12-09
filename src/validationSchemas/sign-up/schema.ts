@@ -1,3 +1,4 @@
+import { notifyAuthChanged } from "@/utils/authClient";
 import { AlertColor } from "@mui/material/Alert";
 import { ALLOWED_COUNTRY_CODES } from "@/utils/countries";
 
@@ -112,6 +113,7 @@ export const signUpOnSubmit = async (
 
         if (res.ok && data?.user) {
             showAlert("Registration successful", "", "success");
+            notifyAuthChanged();
             router.replace("/");
             router.refresh();
         } else {

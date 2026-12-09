@@ -1,6 +1,25 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+const AUTH_HINT_COOKIE = "auth_hint";
+const ACCESS_COOKIE = process.env.ACCESS_COOKIE_NAME || "access_token";
+const REFRESH_COOKIE = process.env.REFRESH_COOKIE_NAME || "refresh_token";
+
+// Sessions created before the auth_hint cookie existed don't have it yet.
+// Without it the browser would treat a logged-in user as anonymous.
+function withAuthHint(request: NextRequest, response: NextResponse): NextResponse {
+    const hasSession = request.cookies.has(ACCESS_COOKIE) || request.cookies.has(REFRESH_COOKIE);
+    if (hasSession && !request.cookies.has(AUTH_HINT_COOKIE)) {
+        response.cookies.set(AUTH_HINT_COOKIE, "1", {
+            path: "/",
+            maxAge: 60 * 60 * 24 * 30,
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production",
+        });
+    }
+    return response;
+}
+
 export async function middleware(request: NextRequest) {
     const hostname = request.headers.get("host") || "";
     const pathname = request.nextUrl.pathname;
@@ -49,10 +68,10 @@ export async function middleware(request: NextRequest) {
             sameSite: "lax",
             secure: process.env.NODE_ENV === "production"
         });
-        return response;
+        return withAuthHint(request, response);
     }
     
-    return NextResponse.next();
+    return withAuthHint(request, NextResponse.next());
 }
 
 export const config = {
